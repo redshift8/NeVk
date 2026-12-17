@@ -1,0 +1,47 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ne_vk
+      POSTGRES_USER: nevk
+      POSTGRES_PASSWORD: nevk_local_password
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U nevk -d ne_vk"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/ne_vk
+      DB_USERNAME: nevk
+      DB_PASSWORD: nevk_local_password
+      JWT_SECRET: local-nevk-docker-secret-key-keep-this-private
+      UPLOADS_DIR: /app/uploads
+      FRONTEND_ORIGIN: http://localhost:5173
+    volumes:
+      - uploaded-images:/app/uploads
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  postgres-data:
+  uploaded-images:

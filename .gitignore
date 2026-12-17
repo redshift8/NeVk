@@ -1,0 +1,14 @@
+node_modules/
+dist/
+target/
+uploads/
+.idea/
+.vscode/
+*.iml
+.env
+.env.*
+!.env.example
+*.p12
+*.jks
+*.keystore
+.github/modernize/

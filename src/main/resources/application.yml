@@ -1,0 +1,27 @@
+server:
+  port: 8080
+
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/ne_vk}
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:12345678}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        format_sql: true
+  flyway:
+    enabled: true
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
+
+nevk:
+  jwt-secret: ${JWT_SECRET:dev-only-change-this-secret-before-deployment-32-bytes}
+  jwt-expiration-ms: 86400000
+  uploads-dir: ${UPLOADS_DIR:uploads}
+  frontend-origin: ${FRONTEND_ORIGIN:http://localhost:5173}
